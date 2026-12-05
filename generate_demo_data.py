@@ -1,3 +1,4 @@
+import math
 import os
 from datetime import datetime, timedelta
 
@@ -31,8 +32,19 @@ def normalize_scenario_name(scenario_name):
 
 
 def generate_scenario_data(scenario_name, hours=24, sample_rate_minutes=5):
+    if isinstance(hours, bool) or not isinstance(hours, (int, float)) or not np.isfinite(hours) or hours <= 0:
+        raise ValueError("Hours must be a positive number.")
+
+    if isinstance(sample_rate_minutes, bool) or not isinstance(sample_rate_minutes, int) or sample_rate_minutes <= 0:
+        raise ValueError("Sample rate must be a positive integer.")
+
+    total_minutes = hours * 60
+
+    if total_minutes % sample_rate_minutes != 0:
+        raise ValueError("Sample rate must divide the total duration evenly.")
+
     scenario_key = normalize_scenario_name(scenario_name)
-    num_points = int((hours * 60) / sample_rate_minutes)
+    num_points = int(total_minutes / sample_rate_minutes)
     start_time = datetime(2024, 8, 24, 0, 0, 0)
     timestamps = [start_time + timedelta(minutes=sample_rate_minutes * i) for i in range(num_points)]
     time_array = np.arange(num_points) / max(num_points, 1) * 2 * np.pi
